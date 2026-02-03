@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0ceec631-847c-4c67-9f13-c837085d3c78" name="Changes" comment="yo" />
+    <list default="true" id="0ceec631-847c-4c67-9f13-c837085d3c78" name="Changes" comment="yo">
+      <change afterPath="$PROJECT_DIR$/build.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -98,7 +102,7 @@
       <workItem from="1770131786684" duration="8482000" />
       <workItem from="1770140380957" duration="7787000" />
       <workItem from="1770148339689" duration="960000" />
-      <workItem from="1770149325441" duration="1207000" />
+      <workItem from="1770149325441" duration="4212000" />
     </task>
     <servers />
   </component>

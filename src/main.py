@@ -1,4 +1,5 @@
 import os
+import sys
 import shutil
 from inline_markdown import markdown_to_html_node
 from textnode import TextNode, TextType
@@ -17,7 +18,7 @@ def extract_title(markdown):
 	raise Exception("No H1 title found in markdown")
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
 	print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
 	with open(from_path, 'r') as f:
@@ -30,25 +31,31 @@ def generate_page(from_path, template_path, dest_path):
 	title = extract_title(markdown_content)
 
 	full_html = template_content.replace('{{ Title }}', title).replace('{{ Content }}', html_content)
+	full_html = full_html.replace('href="/', f'href="{basepath}')
+	full_html = full_html.replace('src="/', f'src="{basepath}')
 
 	os.makedirs(os.path.dirname(dest_path), exist_ok=True)
 	with open(dest_path, 'w') as f:
 		f.write(full_html)
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
 	for root, _, files in os.walk(dir_path_content):
 		for file in files:
 			if file.endswith('.md'):
 				from_path = os.path.join(root, file)
 				relative_path = os.path.relpath(from_path, dir_path_content)
 				dest_path = os.path.join(dest_dir_path, os.path.splitext(relative_path)[0] + '.html')
-				generate_page(from_path, template_path, dest_path)
+				generate_page(from_path, template_path, dest_path, basepath)
 
 def main():
+	if len(sys.argv) > 1:
+		basepath = sys.argv[1]
+	else:
+		basepath = "/"
 
-	copy_directory('static', 'public')
-	generate_pages_recursive('content', 'template.html', 'public')
+	copy_directory('static', 'docs')
+	generate_pages_recursive('content', 'template.html', 'docs', basepath)
 
 	node = TextNode("This is a text node", TextType.BOLD, "https://www.boot.dev")
 	print(node)
