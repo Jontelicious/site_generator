@@ -1,6 +1,5 @@
 import unittest
 
-from htmlnode import HTMLNode
 from textnode import TextNode, TextType
 from inline_markdown import extract_markdown_images, extract_markdown_links, markdown_to_html_node, split_nodes_image, \
 	split_nodes_link, markdown_to_blocks, block_to_block_type
@@ -171,23 +170,37 @@ This is a paragraph with **bold** and *italic* text.
 code block
 ```"""
 		result = markdown_to_html_node(markdown)
-		expected = HTMLNode("div", children=[
-			HTMLNode("h1", children=[HTMLNode("text", children=["Heading 1"])]),
-			HTMLNode("p", children=[
-				HTMLNode("text", children=["This is a paragraph with "]),
-				HTMLNode("strong", children=[HTMLNode("text", children=["bold"])]),
-				HTMLNode("text", children=[" and "]),
-				HTMLNode("em", children=[HTMLNode("text", children=["italic"])]),
-				HTMLNode("text", children=[" text."])
+
+		def leaf(tag, value):
+			return {"tag": tag, "value": value, "children": [], "props": None}
+
+		def parent(tag, children):
+			return {"tag": tag, "value": None, "children": children, "props": None}
+
+		expected = parent("div", [
+			parent("h1", [leaf(None, "Heading 1")]),
+			parent("p", [
+				leaf(None, "This is a paragraph with "),
+				leaf("strong", "bold"),
+				leaf(None, " and "),
+				leaf("em", "italic"),
+				leaf(None, " text.")
 			]),
-			HTMLNode("ul", children=[
-				HTMLNode("li", children=[HTMLNode("text", children=["List item 1"])]),
-				HTMLNode("li", children=[HTMLNode("text", children=["List item 2"])])
+			parent("ul", [
+				parent("li", [leaf(None, "List item 1")]),
+				parent("li", [leaf(None, "List item 2")])
 			]),
-			HTMLNode("blockquote", children=[HTMLNode("text", children=["This is a quote"])]),
-			HTMLNode("pre", children=[HTMLNode("code", children=[HTMLNode("text", children=["code block"])])])
+			parent("blockquote", [leaf(None, "This is a quote")]),
+			parent("pre", [leaf("code", "code block")])
 		])
-		self.assertEqual(result.to_dict(), expected.to_dict())
+		self.assertEqual(result.to_dict(), expected)
+		self.assertEqual(
+			result.to_html(),
+			"<div><h1>Heading 1</h1>"
+			"<p>This is a paragraph with <strong>bold</strong> and <em>italic</em> text.</p>"
+			"<ul><li>List item 1</li><li>List item 2</li></ul>"
+			"<blockquote>This is a quote</blockquote><pre><code>code block</code></pre></div>"
+		)
 
 if __name__ == "__main__":
 	unittest.main()

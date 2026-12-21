@@ -1,5 +1,5 @@
 import re
-from htmlnode import HTMLNode, ParentNode, LeafNode
+from htmlnode import ParentNode, LeafNode, text_node_to_html_node
 from textnode import TextNode, TextType
 
 def split_nodes_delimiter(old_nodes, delimiter, text_type):
@@ -135,7 +135,7 @@ def text_to_children(text):
 			if end == -1:
 				nodes.append(LeafNode(None, text))
 				break
-			nodes.append(LeafNode("b", text[2:end]))
+			nodes.append(text_node_to_html_node(TextNode(text[2:end], TextType.BOLD)))
 			text = text[end + 2:]
 		# Check for italic with * or _ (but not ** or __)
 		elif (text.startswith("*") and not text.startswith("**")) or (text.startswith("_") and not text.startswith("__")):
@@ -144,7 +144,7 @@ def text_to_children(text):
 			if end == -1:
 				nodes.append(LeafNode(None, text))
 				break
-			nodes.append(LeafNode("i", text[1:end]))
+			nodes.append(text_node_to_html_node(TextNode(text[1:end], TextType.ITALIC)))
 			text = text[end + 1:]
 		# Check for inline code `code`
 		elif text.startswith("`"):

@@ -1,8 +1,17 @@
-Static Site Generator
-This is the second guided project on boot.dev.
-The following is excerpted from the course introduction.
+# Static Site Generator
 
-Build a static site generator from scratch, similar to Jekyll, Hugo, or Gatsby in Python.
-Ever wondered how SEO and performance-optimized static site generators like Hugo work? In this guided project you'll build your own from scratch using Python.
-You'll put a lot of your learnings from Object-Oriented Programming and Functional Programming to use in a tangible web project. This project isn't for the faint of heart,
-but it's well worth the effort. You'll come away with a deeper understanding of static content management.
+A Python implementation of the second guided project from [Boot.dev](https://www.boot.dev/).
+It renders Markdown from `content/` with `template.html` and copies assets from
+`static/` into `docs/`.
+
+Run from the repository root with Python 3 and Bash:
+
+```sh
+bash main.sh   # Rebuild docs/ and preview at http://127.0.0.1:8888/
+bash build.sh  # Rebuild docs/ with links rooted at /site_generator/
+bash test.sh   # Run the unittest suite
+```
+
+The loopback-only preview writes root-based links into `docs/`. Run
+`bash build.sh` after previewing and before staging or publishing `docs/` to
+restore the `/site_generator/` deployment links.

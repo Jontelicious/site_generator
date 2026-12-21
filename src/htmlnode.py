@@ -10,6 +10,7 @@ class HTMLNode():
 	def to_dict(self):
 		return {
 			"tag": self.tag,
+			"value": self.value,
 			"children": [child.to_dict() if isinstance(child, HTMLNode) else child for child in (self.children or [])],
 			"props": self.props
 		}
@@ -75,9 +76,9 @@ def text_node_to_html_node(text_node):
 	if text_node.text_type == TextType.PLAIN:
 		return LeafNode(None, text_node.text)
 	elif text_node.text_type == TextType.BOLD:
-		return LeafNode("b", text_node.text)
+		return LeafNode("strong", text_node.text)
 	elif text_node.text_type == TextType.ITALIC:
-		return LeafNode("i", text_node.text)
+		return LeafNode("em", text_node.text)
 	elif text_node.text_type == TextType.CODE:
 		return LeafNode("code", text_node.text)
 	elif text_node.text_type == TextType.LINK:
