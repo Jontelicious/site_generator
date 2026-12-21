@@ -1,5 +1,5 @@
+import argparse
 import os
-import sys
 import shutil
 from inline_markdown import markdown_to_html_node
 from textnode import TextNode, TextType
@@ -49,13 +49,14 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, bas
 				generate_page(from_path, template_path, dest_path, basepath)
 
 def main():
-	if len(sys.argv) > 1:
-		basepath = sys.argv[1]
-	else:
-		basepath = "/"
+	parser = argparse.ArgumentParser(description="Build the static site")
+	parser.add_argument("basepath", nargs="?", default="/")
+	parser.add_argument("--preview", action="store_true", help="write to .preview-site")
+	args = parser.parse_args()
+	output = ".preview-site" if args.preview else "docs"
 
-	copy_directory('static', 'docs')
-	generate_pages_recursive('content', 'template.html', 'docs', basepath)
+	copy_directory("static", output)
+	generate_pages_recursive("content", "template.html", output, args.basepath)
 
 	node = TextNode("This is a text node", TextType.BOLD, "https://www.boot.dev")
 	print(node)

@@ -7,3 +7,4 @@ __pycache__/
 /pyvenv.cfg
 /CACHEDIR.TAG
 /.idea/
+/.preview-site/
