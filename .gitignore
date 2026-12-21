@@ -1,1 +1,9 @@
 __pycache__/
+*.py[cod]
+/.venv/
+/venv/
+/bin/
+/lib/
+/pyvenv.cfg
+/CACHEDIR.TAG
+/.idea/
