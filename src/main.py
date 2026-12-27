@@ -1,6 +1,8 @@
 import argparse
 import os
+import re
 import shutil
+from html import escape
 from inline_markdown import markdown_to_html_node
 from textnode import TextNode, TextType
 
@@ -18,8 +20,19 @@ def extract_title(markdown):
 	raise Exception("No H1 title found in markdown")
 
 
+def validate_basepath(basepath):
+	if not re.fullmatch(r"(/[^/]+)*/", basepath):
+		raise ValueError("Basepath must start and end with '/' (e.g. '/' or '/site_generator/')")
+	if any(segment == ".." for segment in basepath.split("/")):
+		raise ValueError("Basepath must not contain '..' segments")
+	if re.search(r"""[\s"'<>\\]""", basepath) or any(ord(char) < 32 or ord(char) == 127 for char in basepath):
+		raise ValueError("Basepath must not contain whitespace, quotes, '<', '>' or control characters")
+	return basepath
+
+
 def generate_page(from_path, template_path, dest_path, basepath):
 	print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+	validate_basepath(basepath)
 
 	with open(from_path, 'r') as f:
 		markdown_content = f.read()
@@ -30,9 +43,26 @@ def generate_page(from_path, template_path, dest_path, basepath):
 	html_content = markdown_to_html_node(markdown_content).to_html()
 	title = extract_title(markdown_content)
 
-	full_html = template_content.replace('{{ Title }}', title).replace('{{ Content }}', html_content)
-	full_html = full_html.replace('href="/', f'href="{basepath}')
-	full_html = full_html.replace('src="/', f'src="{basepath}')
+	# Single pass: neither placeholder's replacement is re-substituted
+	full_html = re.sub(
+		r"\{\{ Title \}\}|\{\{ Content \}\}",
+		lambda match: escape(title) if match.group(0) == "{{ Title }}" else html_content,
+		template_content,
+	)
+	# Rewrite only genuine root-relative href/src attributes; rendered markdown
+	# text is escaped, so literal examples like href="/x" in content never match.
+	# Rewriting is pattern-scoped, not structurally HTML-aware: HTML comments
+	# are exempt, but attribute-like text inside another template attribute's
+	# value may still be rewritten (template.html stays trusted input).
+	parts = re.split(r"(<!--.*?-->)", full_html, flags=re.DOTALL)
+	full_html = "".join(
+		part if part.startswith("<!--") else re.sub(
+			r"""(?<![\w-])((?:href|src)=")/(?!/)""",
+			lambda match: match.group(1) + basepath,
+			part,
+		)
+		for part in parts
+	)
 
 	os.makedirs(os.path.dirname(dest_path), exist_ok=True)
 	with open(dest_path, 'w') as f:

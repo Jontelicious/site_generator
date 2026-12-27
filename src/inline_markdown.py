@@ -1,5 +1,5 @@
 import re
-from htmlnode import ParentNode, LeafNode, text_node_to_html_node
+from htmlnode import ParentNode, LeafNode, text_node_to_html_node, is_safe_url
 from textnode import TextNode, TextType
 
 def split_nodes_delimiter(old_nodes, delimiter, text_type):
@@ -116,13 +116,21 @@ def text_to_children(text):
 		# Check for images ![alt](url)
 		img_match = re.match(r'!\[([^\[\]]*)\]\(([^\(\)]*)\)', text)
 		if img_match:
-			nodes.append(LeafNode("img", "", {"src": img_match.group(2), "alt": img_match.group(1)}))
+			if is_safe_url(img_match.group(2), "src"):
+				nodes.append(LeafNode("img", "", {"src": img_match.group(2), "alt": img_match.group(1)}))
+			else:
+				# Rejected destination: image falls back to its alt text
+				nodes.append(LeafNode(None, img_match.group(1)))
 			text = text[img_match.end():]
 		# Check for links [text](url) - but not images
 		elif text.startswith("[") and not text.startswith("!["):
 			link_match = re.match(r'\[([^\[\]]*)\]\(([^\(\)]*)\)', text)
 			if link_match:
-				nodes.append(LeafNode("a", link_match.group(1), {"href": link_match.group(2)}))
+				if is_safe_url(link_match.group(2), "href"):
+					nodes.append(LeafNode("a", link_match.group(1), {"href": link_match.group(2)}))
+				else:
+					# Rejected destination: link falls back to its text
+					nodes.append(LeafNode(None, link_match.group(1)))
 				text = text[link_match.end():]
 			else:
 				# No valid link, treat as plain text

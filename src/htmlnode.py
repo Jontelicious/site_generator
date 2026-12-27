@@ -1,4 +1,25 @@
+import re
+from html import escape
 from textnode import TextType
+
+# URL policy for markdown link/image destinations: http(s), mailto (links
+# only), relative, root-relative, protocol-relative and fragment destinations
+# are allowed; everything else (javascript:, vbscript:, data:, unknown
+# schemes) is rejected.
+_SAFE_URL_SCHEMES = {"http", "https", "mailto"}
+_SRC_SAFE_URL_SCHEMES = {"http", "https"}
+
+
+def is_safe_url(url, attribute="href"):
+	if not isinstance(url, str) or "\\" in url:
+		return False
+	# Browsers ignore ASCII control characters and spaces when parsing the scheme
+	candidate = re.sub(r"[\x00-\x20\x7f]+", "", url)
+	scheme = re.match(r"([a-zA-Z][a-zA-Z0-9+.-]*):", candidate)
+	if scheme:
+		allowed = _SRC_SAFE_URL_SCHEMES if attribute == "src" else _SAFE_URL_SCHEMES
+		return scheme.group(1).lower() in allowed
+	return True
 
 class HTMLNode():
 	def __init__(self, tag=None, value=None, children=None, props=None):
@@ -27,7 +48,10 @@ class HTMLNode():
 
 		else:
 			for prop in self.props:
-				props_string += f' {prop}="{self.props[prop]}"'
+				value = str(self.props[prop])
+				if prop in ("href", "src") and not is_safe_url(value, prop):
+					raise ValueError(f"Unsafe URL destination rejected: {value}")
+				props_string += f' {prop}="{escape(value, quote=True)}"'
 			return props_string
 
 	def __repr__(self):
@@ -44,13 +68,14 @@ class LeafNode(HTMLNode):
 			raise ValueError("LeafNode value cannot be None")
 
 		if self.tag is None or self.tag == "":
-			return self.value
+			return escape(self.value)
 
 		else:
 			props_str = self.props_to_html()
+			value = escape(self.value)
 			if self.tag == "img":
 				return f"<{self.tag}{props_str} />"
-			return f"<{self.tag}{props_str}>{self.value}</{self.tag}>"
+			return f"<{self.tag}{props_str}>{value}</{self.tag}>"
 
 	def __repr__(self):
 		return f"HTMLNode({self.tag}, {self.value}, props: {self.props})"
@@ -82,8 +107,12 @@ def text_node_to_html_node(text_node):
 	elif text_node.text_type == TextType.CODE:
 		return LeafNode("code", text_node.text)
 	elif text_node.text_type == TextType.LINK:
+		if not is_safe_url(text_node.url, "href"):
+			return LeafNode(None, text_node.text)
 		return LeafNode("a", text_node.text, {"href": text_node.url})
 	elif text_node.text_type == TextType.IMAGE:
+		if not is_safe_url(text_node.url, "src"):
+			return LeafNode(None, text_node.text)
 		return LeafNode("img", "", {"src": text_node.url, "alt": text_node.text})
 
 	else:

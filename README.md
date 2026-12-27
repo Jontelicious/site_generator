@@ -36,6 +36,33 @@ static/ (CSS, images) ───────────────────�
 
 The custom parser supports common Markdown elements, including headings, paragraphs, lists, quotations, fenced code blocks, links and images. It is an educational implementation rather than a full CommonMark-compatible parser.
 
+## Rendering security
+
+The renderer escapes all Markdown-derived text when it is serialized to HTML, using Python's standard-library `html` module:
+
+- Plain text and formatted text (bold, italic, inline code, headings, lists, quotes, code blocks) escape `<`, `>`, `&`, `"` and `'`, so raw HTML in Markdown and code examples render as literal text instead of executable markup.
+- Attribute values (`href`, `src`, `alt`) are escaped, including quotation marks, so a value cannot break out of its attribute.
+- The page title is escaped before it is inserted into the template. Template placeholders are substituted in a single pass, so a title or document containing literal `{{ Title }}` or `{{ Content }}` text cannot trigger recursive substitution.
+- Raw node values (for example via `to_dict()`) remain unescaped; escaping happens only at HTML serialization time.
+- Markdown link and image destinations are checked against an explicit URL policy (below); rejected destinations are rendered as inert plain text — a rejected link becomes its link text and a rejected image becomes its alternative text. `mailto:` is accepted for links but rejected for image sources.
+
+### URL policy
+
+| Destination | Handling |
+| --- | --- |
+| `http://` and `https://` | Allowed for links and images |
+| `mailto:` | Allowed for links (`href`); rejected for image sources (`src`) |
+| Relative paths, root-relative paths (`/...`), protocol-relative (`//...`) and fragments (`#...`) | Allowed |
+| Any other scheme, including `javascript:`, `vbscript:`, `data:` and `file:` | Rejected: rendered as plain text |
+
+The scheme check ignores ASCII control characters and spaces (defeating ` java\tscript:` tricks), is case-insensitive, and rejects destinations containing backslashes. Entity-encoded schemes such as `&#106;avascript:` are neutralized because `&` is escaped to `&amp;` in the attribute, so the browser decodes them to a harmless relative URL.
+
+### Base paths
+
+Base paths are validated before rendering: they must start and end with `/` (for example `/` or `/site_generator/`) and must not contain whitespace, quotes, angle brackets, backslashes, control characters or `..` segments. An empty base path is rejected. `/` is the supported root-based build mode and is used by the local preview; `/site_generator/` is the deployment mode. Both modes behave as before.
+
+Rewriting is scoped to genuine root-relative `href` and `src` attribute values: external URLs, fragments, relative paths, ordinary text and Markdown code examples are never rewritten. Protocol-relative (`//host/...`) destinations count as external and are not prefixed with the base path. Rewriting is pattern-scoped, not structurally HTML-aware: HTML comments are exempt from rewriting, but attribute-like root-relative text inside another template attribute's value may still be rewritten. `template.html` must remain trusted input; its markup and URLs written directly into it are not re-sanitized.
+
 ## Build and preview
 
 | Command | Output | Purpose |
@@ -67,10 +94,10 @@ Run from the repository root:
 bash test.sh
 ```
 
-The existing [build-output regression test](src/test_build_output.py) verifies that a local preview leaves the deployed HTML unchanged and uses a different link base path.
+The [build-output regression test](src/test_build_output.py) verifies that a local preview leaves the deployed HTML unchanged and uses a different link base path. The [rendering-security regression tests](src/test_rendering_security.py) cover text and attribute escaping, safe and rejected URL destinations, title and placeholder handling, base-path validation and rewriting, and successful generation of every demonstration page.
 
 ## Scope and limitations
 
-This is a guided learning project, not a production-ready publishing framework. Use trusted Markdown, templates and assets: the renderer does not provide comprehensive HTML escaping or sanitization for untrusted input. Review generated pages before publishing. The Tolkien Fan Club site is retained as a demonstration of the generator's output.
+This is a guided learning project, not a production-ready publishing framework. The escaping and URL policy above harden rendering of Markdown-derived text, but they are not comprehensive HTML sanitization, not a guarantee of arbitrary untrusted-input safety and not complete XSS prevention. Keep `template.html` under trusted control: its markup and any URLs written directly into it are trusted and are not re-sanitized. Protocol-relative (`//host`) destinations are allowed and remain under the policy's scheme rules; review content before publishing untrusted material. Review generated pages before publishing. The Tolkien Fan Club site is retained as a demonstration of the generator's output.
 
 Part of my [GitHub project collection](https://github.com/Jontelicious).
