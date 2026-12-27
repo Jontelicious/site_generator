@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 from htmlnode import LeafNode, ParentNode, is_safe_url, text_node_to_html_node
@@ -21,17 +22,17 @@ class TestUrlPolicy(unittest.TestCase):
 			"https://www.boot.dev",
 			"http://example.com/path?x=1&y=2",
 			"mailto:author@example.com",
-			"/blog/tom",
-			"blog/tom",
+			"/blog/firewall-verification/",
+			"blog/firewall-verification/",
 			"./relative/page.html",
 			"#section",
 			"//example.com/page",
-			"/images/tolkien.png",
+			"/images/verification-workflow.svg",
 		]:
 			self.assertTrue(is_safe_url(url), url)
 		# Relative and root-relative destinations are also valid image sources
-		self.assertTrue(is_safe_url("/images/tolkien.png", "src"))
-		self.assertTrue(is_safe_url("images/tolkien.png", "src"))
+		self.assertTrue(is_safe_url("/images/verification-workflow.svg", "src"))
+		self.assertTrue(is_safe_url("images/verification-workflow.svg", "src"))
 
 	def test_mailto_allowed_for_links_rejected_for_images(self):
 		self.assertTrue(is_safe_url("mailto:author@example.com", "href"))
@@ -303,9 +304,36 @@ class TestBasepath(unittest.TestCase):
 			self.assertIn('<a href="https://ext.com/x">ext</a>', html)
 
 
+class ArticleLinks(HTMLParser):
+
+	def __init__(self):
+		super().__init__()
+		self.article_depth = 0
+		self.hrefs = set()
+
+	def handle_starttag(self, tag, attrs):
+		if tag == "article":
+			self.article_depth += 1
+		elif self.article_depth and tag == "a":
+			self.hrefs.update(value for name, value in attrs if name == "href")
+
+	def handle_endtag(self, tag):
+		if tag == "article":
+			self.article_depth -= 1
+
+
 class TestDemonstrationBuild(unittest.TestCase):
 
-	def test_all_existing_demo_pages_generate(self):
+	url_attributes = re.compile(r'\b(href|src)="([^"]*)"')
+
+	def test_all_demo_pages_generate_and_link_in_both_modes(self):
+		expected = {
+			"index.html": {"images/verification-workflow.svg"},
+			"blog/firewall-verification/index.html": set(),
+			"blog/network-segmentation/index.html": {"images/quill-lab-zones.svg"},
+			"blog/defensive-python/index.html": set(),
+			"about/index.html": set(),
+		}
 		with tempfile.TemporaryDirectory() as directory:
 			root = Path(directory)
 			for item in ["src", "content", "static", "template.html"]:
@@ -315,29 +343,51 @@ class TestDemonstrationBuild(unittest.TestCase):
 					shutil.copytree(source, target)
 				else:
 					shutil.copy(source, target)
-			subprocess.run(
-				[sys.executable, str(root / "src" / "main.py"), "/site_generator/"],
-				cwd=root,
-				check=True,
-				capture_output=True,
-			)
-			expected = [
-				"index.html",
-				"blog/glorfindel/index.html",
-				"blog/majesty/index.html",
-				"blog/tom/index.html",
-				"contact/index.html",
-			]
-			for page in expected:
-				html = (root / "docs" / page).read_text(encoding="utf-8")
-				self.assertIn("</html>", html)
-				self.assert_page_urls_safe(page, html)
-				self.assertIn('href="/site_generator/index.css"', html)
+			for basepath, output_name, flags in [
+				("/", ".preview-site", ["--preview"]),
+				("/site_generator/", "docs", []),
+			]:
+				subprocess.run(
+					[sys.executable, str(root / "src" / "main.py"), basepath, *flags],
+					cwd=root,
+					check=True,
+					capture_output=True,
+				)
+				output = root / output_name
+				navigation = {basepath + page.rsplit("index.html", 1)[0] for page in expected}
+				for page, images in expected.items():
+					with self.subTest(basepath=basepath, page=page):
+						html = (output / page).read_text(encoding="utf-8")
+						self.assertIn("</html>", html)
+						self.assert_page_urls_safe(page, html)
+						self.assertIn(f'href="{basepath}index.css" rel="stylesheet"', html)
+						urls = self.url_attributes.findall(html)
+						self.assertLessEqual(navigation, {url for attr, url in urls if attr == "href"})
+						if page == "index.html":
+							article = ArticleLinks()
+							article.feed(html)
+							missing = navigation - {basepath} - article.hrefs
+							self.assertFalse(missing, f"Missing homepage article links: {sorted(missing)}")
+						self.assertEqual(
+							{url for attr, url in urls if attr == "src"},
+							{basepath + image for image in images},
+						)
+						for _, url in urls:
+							if url.startswith(("https://", "http://", "mailto:")):
+								continue
+							if url.startswith("#"):
+								self.assertIn(f'id="{url[1:]}"', html)
+								continue
+							self.assertTrue(url.startswith(basepath), url)
+							target = output / url[len(basepath):]
+							if url.endswith("/"):
+								target /= "index.html"
+							self.assertTrue(target.is_file(), url)
 
 	def assert_page_urls_safe(self, page, html):
 		# Structured check: only href/src attribute values carry destinations,
 		# so escaped text discussing URL schemes never fails this assertion.
-		for attribute, value in re.findall(r'\b(href|src)="([^"]*)"', html):
+		for attribute, value in self.url_attributes.findall(html):
 			scheme = re.match(r"([a-zA-Z][a-zA-Z0-9+.-]*):", value)
 			if scheme:
 				allowed = ("http", "https", "mailto") if attribute == "href" else ("http", "https")

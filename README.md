@@ -6,7 +6,9 @@
 
 A Python implementation of the second guided project from [Boot.dev](https://www.boot.dev/). It converts Markdown documents into HTML using a custom parser and reusable page template, copies static assets, and builds a website for local preview or GitHub Pages.
 
-**[View the live Tolkien Fan Club demonstration](https://jontelicious.github.io/site_generator/)** · [Quick start](#quick-start) · [How it works](#how-it-works) · [Tests](#tests)
+**[Live website on GitHub Pages](https://jontelicious.github.io/site_generator/)** · [Quick start](#quick-start) · [How it works](#how-it-works) · [Tests](#tests)
+
+**Bastion Technical Journal** is the original demonstration in this source tree. It showcases the generator with defensive engineering articles and synthetic lab examples. Use the local preview below to see the current source; the live website serves the last published build.
 
 The cover is illustrative artwork, not a screenshot of the running generator or live website.
 
@@ -98,7 +100,7 @@ The [build-output regression test](src/test_build_output.py) verifies that a loc
 
 ## Scope and limitations
 
-This is a guided learning project, not a production-ready publishing framework. The escaping and URL policy above harden rendering of Markdown-derived text, but they are not comprehensive HTML sanitization, not a guarantee of arbitrary untrusted-input safety and not complete XSS prevention. Keep `template.html` under trusted control: its markup and any URLs written directly into it are trusted and are not re-sanitized. Protocol-relative (`//host`) destinations are allowed and remain under the policy's scheme rules; review content before publishing untrusted material. Review generated pages before publishing. The Tolkien Fan Club site is retained as a demonstration of the generator's output.
+This is a guided learning project, not a production-ready publishing framework. The escaping and URL policy above harden rendering of Markdown-derived text, but they are not comprehensive HTML sanitization, not a guarantee of arbitrary untrusted-input safety and not complete XSS prevention. Keep `template.html` under trusted control: its markup and any URLs written directly into it are trusted and are not re-sanitized. Protocol-relative (`//host`) destinations are allowed and remain under the policy's scheme rules; review content before publishing untrusted material. Review generated pages before publishing.
 
 ## Attribution and licensing
 
@@ -106,7 +108,7 @@ This project originated as a guided learning project from [Boot.dev](https://www
 
 Subsequent development has focused on HTML escaping, URL validation, base-path handling, separation of local preview and deployment output, and expanded rendering-security regression coverage.
 
-The Tolkien Fan Club demonstration and its associated assets are retained as educational examples. Their inclusion does not establish permission for third-party reuse.
+The Bastion Technical Journal articles and self-contained SVG diagrams were created for this demonstration. They describe fictional infrastructure and synthetic observations rather than real security assessment findings.
 
 No repository-wide open-source license is granted. Third-party and course-provided material remains subject to its respective rights and terms.
 

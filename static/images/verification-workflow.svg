@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 278" role="img" aria-labelledby="title description">
+  <title id="title">Build, test, verify</title>
+  <desc id="description">Three panels show a design grid, a measured signal, and a checked observation. Arrows join them from left to right.</desc>
+  <rect width="720" height="278" fill="#181825"/>
+  <g fill="#a6adc8" font-family="ui-monospace, monospace" font-size="17" letter-spacing="2">
+    <text x="32" y="37">FIELD NOTES / SYNTHETIC WORKFLOW</text>
+  </g>
+  <path d="M32 54h656" stroke="#313244" stroke-width="2"/>
+  <g fill="#1e1e2e" stroke="#45475a" stroke-width="2">
+    <rect x="32" y="76" width="184" height="171" rx="8"/>
+    <rect x="268" y="76" width="184" height="171" rx="8"/>
+    <rect x="504" y="76" width="184" height="171" rx="8"/>
+  </g>
+  <g fill="none" stroke="#a6adc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M228 140h28m-8-7 8 7-8 7"/>
+    <path d="M464 140h28m-8-7 8 7-8 7"/>
+  </g>
+  <g fill="none" stroke="#b4befe" stroke-width="3">
+    <rect x="75" y="105" width="98" height="73" rx="4"/>
+    <path d="M75 127h98m-67 0v51m31-37h20m-20 15h13"/>
+  </g>
+  <g fill="none" stroke-width="3">
+    <path d="M310 106v72h100" stroke="#45475a"/>
+    <path d="M312 155h24l12-32 19 43 14-22h27" stroke="#89b4fa" stroke-linejoin="round"/>
+  </g>
+  <g fill="none" stroke="#a6e3a1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="596" cy="141" r="37"/>
+    <path d="m578 142 12 12 23-25"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="25" font-weight="600" text-anchor="middle">
+    <text x="124" y="222" fill="#b4befe">01 Build</text>
+    <text x="360" y="222" fill="#89b4fa">02 Test</text>
+    <text x="596" y="222" fill="#a6e3a1">03 Verify</text>
+  </g>
+</svg>

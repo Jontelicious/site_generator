@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" role="img" aria-labelledby="title description">
+  <title id="title">Quill Lab trust boundaries</title>
+  <desc id="description">User reaches App on HTTPS port 443. Operator reaches App management on port 8443. App reaches Records on port 9443.</desc>
+  <rect width="640" height="410" fill="#181825"/>
+  <text x="32" y="34" fill="#a6adc8" font-family="ui-monospace, monospace" font-size="17" letter-spacing="2">QUILL LAB / SYNTHETIC</text>
+  <path d="M32 52h576" stroke="#313244" stroke-width="2"/>
+  <g fill="#313244" stroke-width="2">
+    <rect x="32" y="73" width="260" height="58" rx="8" stroke="#89b4fa"/>
+    <rect x="348" y="73" width="260" height="58" rx="8" stroke="#cba6f7"/>
+    <rect x="190" y="222" width="260" height="56" rx="8" stroke="#b4befe"/>
+    <rect x="190" y="334" width="260" height="52" rx="8" stroke="#94e2d5"/>
+  </g>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M162 132v39h104v49m-7-8 7 8 7-8" stroke="#89b4fa"/>
+    <path d="M478 132v39H374v49m-7-8 7 8 7-8" stroke="#cba6f7"/>
+    <path d="M320 279v53m-7-8 7 8 7-8" stroke="#94e2d5"/>
+  </g>
+  <g fill="#cdd6f4" font-family="system-ui, sans-serif" font-size="25" font-weight="600" text-anchor="middle">
+    <text x="162" y="111">User zone</text>
+    <text x="478" y="111">Operator zone</text>
+    <text x="320" y="259">App zone</text>
+    <text x="320" y="369">Records zone</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="21">
+    <text x="180" y="203" fill="#89b4fa" text-anchor="end">HTTPS :443</text>
+    <text x="460" y="203" fill="#cba6f7">Admin :8443</text>
+    <text x="342" y="313" fill="#94e2d5">Records :9443</text>
+  </g>
+</svg>

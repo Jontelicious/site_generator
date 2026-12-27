@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,6 +8,28 @@
   </head>
 
   <body>
-    <article>{{ Content }}</article>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="frame masthead">
+        <a class="site-name" href="/">
+          <span class="site-mark" aria-hidden="true">BJ</span>
+          Bastion Technical Journal
+        </a>
+        <nav aria-label="Primary">
+          <a href="/blog/firewall-verification/">Firewall</a>
+          <a href="/blog/network-segmentation/">Segmentation</a>
+          <a href="/blog/defensive-python/">Python</a>
+          <a href="/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <article>{{ Content }}</article>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Build. Test. Verify. <span>Original notes and synthetic examples.</span></p>
+      </div>
+    </footer>
   </body>
 </html>
