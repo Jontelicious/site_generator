@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Designing Network Trust Boundaries</title>
+    <link href="/site_generator/index.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="frame masthead">
+        <a class="site-name" href="/site_generator/">
+          <span class="site-mark" aria-hidden="true">BJ</span>
+          Bastion Technical Journal
+        </a>
+        <nav aria-label="Primary">
+          <a href="/site_generator/blog/firewall-verification/">Firewall</a>
+          <a href="/site_generator/blog/network-segmentation/">Segmentation</a>
+          <a href="/site_generator/blog/defensive-python/">Python</a>
+          <a href="/site_generator/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <article><div><h1>Designing Network Trust Boundaries</h1><p>Segmentation limits which systems can talk. A trust boundary is where that decision must be enforced. A network label alone does not establish a boundary: traffic must pass through a control that applies the policy between zones.</p><h2>A fictional lab</h2><p>The Quill Lab has four fictional zones. The diagram shows permitted request directions. Everything else between zones is denied by default, with replies allowed for established flows.</p><p><img src="/site_generator/images/quill-lab-zones.svg" alt="Synthetic Quill Lab: User reaches App on HTTPS port 443, Operator reaches App management on port 8443, and App reaches Records on port 9443." /></p><ul><li><strong>User zone:</strong> Reach only the app&#x27;s public HTTPS listener on port 443.</li><li><strong>Operator zone:</strong> Reach only the app&#x27;s separate management listener on port 8443. The service still needs its own operator authentication and authorization.</li><li><strong>App zone:</strong> Reach only the Records listener on port 9443. Records accepts requests from the App zone.</li><li><strong>Records zone:</strong> Serve the app. It has no policy allowing it to initiate connections into another zone.</li></ul><h2>Verification checklist</h2><ul><li>Match each permitted flow to a purpose, source, destination, protocol, and port. Confirm it receives an application response.</li><li>Confirm the User zone cannot reach the management listener or bypass it through another route. Check the client result and the boundary logs.</li><li>Confirm the Operator zone cannot reach Records directly and Records cannot start a new connection to App.</li><li>Check that allowed replies work without allowing new connections in the reverse direction.</li><li>Repeat for each configured IP family and relevant alternate route. Record what you did not measure.</li></ul><p>Network enforcement constrains reachability. It does not establish user identity, prevent misuse of an allowed service, or describe every path. Use the <a href="/site_generator/blog/firewall-verification/">firewall verification workflow</a> to record what each check proves.</p></div></article>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Build. Test. Verify. <span>Original notes and synthetic examples.</span></p>
+      </div>
+    </footer>
+  </body>
+</html>

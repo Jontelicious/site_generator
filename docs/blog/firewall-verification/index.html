@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Firewall Rules Are Not Evidence</title>
+    <link href="/site_generator/index.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="frame masthead">
+        <a class="site-name" href="/site_generator/">
+          <span class="site-mark" aria-hidden="true">BJ</span>
+          Bastion Technical Journal
+        </a>
+        <nav aria-label="Primary">
+          <a href="/site_generator/blog/firewall-verification/">Firewall</a>
+          <a href="/site_generator/blog/network-segmentation/">Segmentation</a>
+          <a href="/site_generator/blog/defensive-python/">Python</a>
+          <a href="/site_generator/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <article><div><h1>Firewall Rules Are Not Evidence</h1><p>A firewall rule describes intended handling at one point in a network. An observation records what happened to a specific request, from a specific source, at a specific time. A rule review can explain the intent; it cannot substitute for that observation.</p><blockquote>A timeout is a symptom. It does not identify which device dropped traffic, or whether the service was available.</blockquote><h2>Write the expectation first</h2><p>In this synthetic lab, the service should answer HTTPS from the <code>desk</code> zone. The <code>guest</code> zone should not reach the same endpoint. Holding the destination and protocol fixed makes the results easier to compare. It does not isolate the effect of the source zone: the source hosts and routing paths may also differ.</p><ol><li>Keep the destination address and port, protocol, IP family, request, and client timeout fixed. Test in the same time window without changing the service or firewall configuration.</li><li>Record the source host, source zone, routing path, expected result, and timestamp for each attempt. Note differences and mark any unknown parts of the path.</li><li>Confirm the test service is listening. Capture the client outcome and correlate it with firewall and service logs where available.</li><li>Compare expected and observed results. Keep missing observations separate from failures and record the evidence for each decision.</li></ol><h2>Compare the records</h2><p>This short Python example compares labels from a fictional run. It does not send traffic or infer why any request failed.</p><pre><code>expected = {&quot;desk&quot;: &quot;response&quot;, &quot;guest&quot;: &quot;timeout&quot;}
+observed = {&quot;desk&quot;: &quot;timeout&quot;, &quot;guest&quot;: &quot;timeout&quot;}
+for zone, expected_result in expected.items():
+    actual = observed.get(zone, &quot;not measured&quot;)
+    print(zone, expected_result, actual)</code></pre><p>The <code>desk</code> timeout differs from the expectation. Check service health, routing, and the firewall record before assigning a cause. The <code>guest</code> result matches the expected client symptom; seek a correlated deny event before attributing it to the firewall.</p><h2>State the limits</h2><p>A sample covers only the paths, protocols, address families, and time window tested. Retest after changes and record untested paths explicitly. Log gaps, asymmetric routing, and connection state can leave a test inconclusive.</p><p>Continue with <a href="/site_generator/blog/network-segmentation/">Designing Network Trust Boundaries</a> to turn these observations into a verification plan for distinct zones.</p></div></article>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Build. Test. Verify. <span>Original notes and synthetic examples.</span></p>
+      </div>
+    </footer>
+  </body>
+</html>

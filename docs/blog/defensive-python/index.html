@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Defensive Python: Trust the Input Less</title>
+    <link href="/site_generator/index.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="frame masthead">
+        <a class="site-name" href="/site_generator/">
+          <span class="site-mark" aria-hidden="true">BJ</span>
+          Bastion Technical Journal
+        </a>
+        <nav aria-label="Primary">
+          <a href="/site_generator/blog/firewall-verification/">Firewall</a>
+          <a href="/site_generator/blog/network-segmentation/">Segmentation</a>
+          <a href="/site_generator/blog/defensive-python/">Python</a>
+          <a href="/site_generator/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <article><div><h1>Defensive Python: Trust the Input Less</h1><p>Defensive code makes three separate decisions: which values to accept, how to serialize those values, and where a link may lead. Make each decision at its own boundary.</p><h2>Validate what the application expects</h2><p>This fictional settings reader accepts an integer retry budget from zero through three. It rejects strings rather than guessing what they mean. It rejects booleans too, because they are not valid budgets in this application.</p><pre><code>def retry_budget(value):
+    if type(value) is not int or not 0 &lt;= value &lt;= 3:
+        raise ValueError(&quot;Retry budget must be an integer from 0 to 3&quot;)
+    return value</code></pre><h2>Escape at the output boundary</h2><p>Keep the original value as data. Escape it just before insertion into the intended output context. This example inserts a label as HTML text:</p><pre><code>from html import escape
+label = &quot;Desk &lt;guest&gt; &amp; operator&quot;
+paragraph = f&quot;&lt;p&gt;{escape(label)}&lt;/p&gt;&quot;</code></pre><p>Quoted HTML attributes also need quote escaping. Neither use decides whether an escaped URL is an approved destination.</p><h2>Apply a URL policy</h2><p>For a fixed navigation menu, the application can accept a known route name and look it up in a map of approved destinations. A Markdown renderer needs a broader policy: this generator checks link and image destinations, and renders rejected destinations as plain text. For example, <code>mailto:</code> is allowed for links and rejected for image sources.</p><h3>Test both sides of each rule</h3><ul><li>Accept the valid retry bounds and reject out-of-range values, strings, and booleans.</li><li>Check that punctuation in a label becomes escaped HTML without changing the displayed text.</li><li>Keep approved links functional. Assert that rejected destinations produce inert text and no link or image attribute.</li></ul><p>These controls reduce specific risks. They do not provide comprehensive HTML sanitization, make a linked site trustworthy, or guarantee safety for arbitrary untrusted input. The generator assumes a trusted template. See <a href="/site_generator/about/">About the journal</a> for more limits.</p></div></article>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Build. Test. Verify. <span>Original notes and synthetic examples.</span></p>
+      </div>
+    </footer>
+  </body>
+</html>

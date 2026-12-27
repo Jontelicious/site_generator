@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Bastion Technical Journal</title>
+    <link href="/site_generator/index.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="frame masthead">
+        <a class="site-name" href="/site_generator/">
+          <span class="site-mark" aria-hidden="true">BJ</span>
+          Bastion Technical Journal
+        </a>
+        <nav aria-label="Primary">
+          <a href="/site_generator/blog/firewall-verification/">Firewall</a>
+          <a href="/site_generator/blog/network-segmentation/">Segmentation</a>
+          <a href="/site_generator/blog/defensive-python/">Python</a>
+          <a href="/site_generator/about/">About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <article><div><h1>About Bastion Technical Journal</h1><p>This original demonstration is built with a Python static site generator that began as a <a href="https://www.boot.dev/">Boot.dev</a> guided project. It shows what the generator can publish through a small, linked technical journal.</p><h2>How the generator works</h2><ol><li>Read Markdown files from <code>content/</code> and use each page&#x27;s first level-one heading as its title.</li><li>Parse Markdown into HTML nodes and serialize them into the shared HTML template.</li><li>Rewrite root-relative links and asset paths for the selected base path and copy the stylesheet and images from <code>static/</code>.</li></ol><p>The journal uses headings, paragraphs, bold and italic text, inline code, fenced code blocks, ordered and unordered lists, blockquotes, links, and images with alternative text.</p><h2>Current limits</h2><p>The parser is educational and does not implement full CommonMark. It does not build tables or heading anchors, and it treats a language tag on a code fence as code text. Keep blank lines between blocks and out of fenced examples. Raw HTML in Markdown renders as text.</p><p>The generator escapes Markdown-derived HTML text and attributes and applies a URL policy. That is not comprehensive HTML sanitization or a guarantee for arbitrary untrusted input. Template markup and its URLs are trusted.</p><h2>Provenance</h2><p>The articles and diagrams use original synthetic examples rather than actual security assessment findings. They do not document real infrastructure.</p><p>Browse the <a href="https://github.com/Jontelicious/site_generator">generator source on GitHub</a> or return to the <a href="/site_generator/">journal home</a>.</p></div></article>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Build. Test. Verify. <span>Original notes and synthetic examples.</span></p>
+      </div>
+    </footer>
+  </body>
+</html>
