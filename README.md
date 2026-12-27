@@ -100,4 +100,14 @@ The [build-output regression test](src/test_build_output.py) verifies that a loc
 
 This is a guided learning project, not a production-ready publishing framework. The escaping and URL policy above harden rendering of Markdown-derived text, but they are not comprehensive HTML sanitization, not a guarantee of arbitrary untrusted-input safety and not complete XSS prevention. Keep `template.html` under trusted control: its markup and any URLs written directly into it are trusted and are not re-sanitized. Protocol-relative (`//host`) destinations are allowed and remain under the policy's scheme rules; review content before publishing untrusted material. Review generated pages before publishing. The Tolkien Fan Club site is retained as a demonstration of the generator's output.
 
+## Attribution and licensing
+
+This project originated as a guided learning project from [Boot.dev](https://www.boot.dev/). I wrote most of the implementation while following the course. The repository may also contain course-provided code snippets, tests and supporting functions.
+
+Subsequent development has focused on HTML escaping, URL validation, base-path handling, separation of local preview and deployment output, and expanded rendering-security regression coverage.
+
+The Tolkien Fan Club demonstration and its associated assets are retained as educational examples. Their inclusion does not establish permission for third-party reuse.
+
+No repository-wide open-source license is granted. Third-party and course-provided material remains subject to its respective rights and terms.
+
 Part of my [GitHub project collection](https://github.com/Jontelicious).
